@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract Crud {
+
+    // Define a User struct with a unique ID and a name
+    struct User {
+        uint id;
+        string name;
+    }
+
+    // Dynamic array to store User records
+    User[] public users;
+
+    // Keeps track of the next user ID to assign
+    uint public nextId = 0;
+
+    // Create a new user and add them to the users array
+    function Create(string memory name) public {
+        users.push(User(nextId, name)); // Add a new user
+        nextId++;                       // Increment ID for the next user
+    }
+
+    // Read user data by their ID
+    function Read(uint id) view public returns(uint, string memory) {
+        uint index = find(id); // Use helper function to locate user
+        return (users[index].id, users[index].name);
+    }
+
+    // Update an existing user's name by ID
+    function Update(uint id, string memory name) public {
+        uint index = find(id); // Find the correct index
+        users[index].name = name; // Update the name
+    }
+
+    // Delete a user from the array using their ID
+    function Delete(uint id) public {
+        uint index = find(id); // Find the correct index
+        delete users[index];   // Delete the struct (leaves an empty slot)
+    }
+
+    // Internal function to find the index of a user by their ID
+    function find(uint id) view internal returns (uint) {
+        for (uint i = 0; i < users.length; i++) {
+            if (users[i].id == id) {
+                return i;
+            }
+        }
+        // If user not found, revert with error message
+        revert("User does not exist");
+    }
+
+    // Fallback function that allows the contract to receive Ether
+    fallback() external payable {
+        // No logic needed, but avoids warnings
+    }
+
+    // Optional: Allow receiving Ether without data
+    receive() external payable {}
+}
